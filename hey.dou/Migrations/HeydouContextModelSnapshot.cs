@@ -156,9 +156,24 @@ namespace hey.dou.Migrations
                     b.Property<string>("CreatorKullaniciId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("KisaAciklama")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Konum")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KulupAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KulupBaskaniAdi")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SecenekText")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("TarihSaat")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("SecenekId");
 
