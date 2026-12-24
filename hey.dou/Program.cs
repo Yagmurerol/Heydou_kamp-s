@@ -5,7 +5,12 @@ using hey.dou.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. Veritabanı Bağlantısı
+// Bağlantı bilgisi repoda tutulmaz: user-secrets veya ConnectionStrings__DefaultConnection (README, Kurulum).
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("ConnectionStrings:DefaultConnection tanımlı değil. README'deki Kurulum bölümüne bakın.");
+}
 builder.Services.AddDbContext<HeydouContext>(options =>
     options.UseSqlServer(connectionString));
 

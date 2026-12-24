@@ -79,6 +79,15 @@
             return d.toLocaleDateString("tr-TR", { day: 'numeric', month: 'long', year: 'numeric' });
         }
 
+        // Veritabanından gelen metin sayfaya kod olarak girmesin
+        function kacis(metin) {
+            return String(metin).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+        }
+
+        function guvenliLink(adres) {
+            return /^https?:\/\//i.test(adres) ? kacis(adres) : "#";
+        }
+
         function getSirketIlkHarf(sirket) {
             if (!sirket) return "?";
             return sirket.trim().charAt(0).toUpperCase();
@@ -138,16 +147,17 @@
             messageEl.innerHTML = "";
 
             gridEl.innerHTML = list.map(item => {
-                const baslik = item.baslik || item.Baslik || "";
-                const sirket = item.sirket || item.Sirket || "";
-                const lokasyon = item.lokasyon || item.Lokasyon || "";
-                const stajTuru = item.stajTuru || item.StajTuru || "";
-                const aciklama = item.aciklama || item.Aciklama || "";
-                const yayinlanma = formatTarih(item.yayinlanmaTarihi || item.YayinlanmaTarihi);
-                const sonBasvuru = formatTarih(item.sonBasvuru || item.SonBasvuru);
-                const basvuruLinki = item.basvuruLinki || item.BasvuruLinki || "#";
+                const baslik = kacis(item.baslik || item.Baslik || "");
+                const sirketHam = item.sirket || item.Sirket || "";
+                const sirket = kacis(sirketHam);
+                const lokasyon = kacis(item.lokasyon || item.Lokasyon || "");
+                const stajTuru = kacis(item.stajTuru || item.StajTuru || "");
+                const aciklama = kacis(item.aciklama || item.Aciklama || "");
+                const yayinlanma = kacis(formatTarih(item.yayinlanmaTarihi || item.YayinlanmaTarihi));
+                const sonBasvuru = kacis(formatTarih(item.sonBasvuru || item.SonBasvuru));
+                const basvuruLinki = guvenliLink(item.basvuruLinki || item.BasvuruLinki || "");
 
-                const ilkHarf = getSirketIlkHarf(sirket);
+                const ilkHarf = kacis(getSirketIlkHarf(sirketHam));
 
                 const bgColors = ["bg-orange-100 text-orange-600", "bg-blue-100 text-blue-600", "bg-purple-100 text-purple-600", "bg-green-100 text-green-600"];
                 const randomBg = bgColors[Math.floor(Math.random() * bgColors.length)];

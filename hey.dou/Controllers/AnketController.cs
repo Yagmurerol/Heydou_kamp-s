@@ -139,7 +139,11 @@ namespace hey.dou.Controllers
             string currentUserID = userIdFromSession.Value.ToString();
 
             var anket = await _context.Ankets.FindAsync(anketId);
-            if (anket == null || anket.EndDate < DateTime.Now) return RedirectToAction(nameof(Details), new { id = anketId });
+            if (anket == null || !anket.IsActive || anket.EndDate < DateTime.Now) return RedirectToAction(nameof(Details), new { id = anketId });
+
+            // Seçenek gerçekten bu ankete ait olmalı
+            bool secenekGecerli = await _context.AnketSecenegis.AnyAsync(s => s.SecenekId == secenekId && s.AnketId == anketId);
+            if (!secenekGecerli) return RedirectToAction(nameof(Details), new { id = anketId });
 
             bool hasVoted = await _context.Oys.AnyAsync(o => o.AnketId == anketId && o.KullaniciId == currentUserID);
             if (hasVoted) return RedirectToAction(nameof(Details), new { id = anketId });

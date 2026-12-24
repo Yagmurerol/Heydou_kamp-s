@@ -43,10 +43,6 @@ public partial class HeydouContext : DbContext
 
     public virtual DbSet<TestTablosu> TestTablosus { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-
-        => optionsBuilder.UseSqlServer("Server=proje-heydou2.database.windows.net;Initial Catalog=Heydou;Persist Security Info=False;User ID=dilan;Password=***REMOVED***;Encrypt=False;Trust Server Certificate=True");
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AkademikTakvim>(entity =>

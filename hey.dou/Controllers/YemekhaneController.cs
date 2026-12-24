@@ -50,8 +50,17 @@ namespace HeyDOU.KampusApp.Controllers
             return View(menus);
         }
 
+        // Yalnızca personel menü ekleyebilir (öğrenci ve kulüp başkanı ekleyemez)
+        private bool PersonelMi()
+        {
+            var rol = HttpContext.Session.GetString("Rol");
+            return HttpContext.Session.GetInt32("UserId") != null
+                && !string.IsNullOrEmpty(rol) && rol != "Ogrenci" && rol != "KulupBaskani";
+        }
+
         public IActionResult MenuEkle() // Yeni menü ekleme formunu görüntüler
         {
+            if (!PersonelMi()) return RedirectToAction("Login", "Account");
             return View();
         }
 
@@ -59,6 +68,7 @@ namespace HeyDOU.KampusApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MenuEkle(HaftalikMenu menu) // Formdan gelen menü bilgilerini veritabanına kaydeder
         {
+            if (!PersonelMi()) return RedirectToAction("Login", "Account");
             if (ModelState.IsValid)
             {
                 _context.Add(menu);
