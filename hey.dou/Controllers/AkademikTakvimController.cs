@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using hey.dou.Models;
 
@@ -18,6 +20,11 @@ namespace hey.dou.Controllers
             var today = DateTime.Today;
             int currentYear = year ?? today.Year;
             int currentMonth = month ?? today.Month;
+            if (currentYear is < 2000 or > 2100 || currentMonth is < 1 or > 12)
+            {
+                currentYear = today.Year;
+                currentMonth = today.Month;
+            }
 
             var firstDay = new DateTime(currentYear, currentMonth, 1);
             var lastDay = firstDay.AddMonths(1).AddDays(-1);
@@ -40,7 +47,7 @@ namespace hey.dou.Controllers
                 .ToListAsync();
 
             // Bu hafta ne var?
-            var startOfWeek = today.AddDays(-(int)today.DayOfWeek + (int)DayOfWeek.Monday);
+            var startOfWeek = today.AddDays(-(((int)today.DayOfWeek + 6) % 7)); // Pazar günü de aynı haftada kalır
             var endOfWeek = startOfWeek.AddDays(6);
 
             ViewBag.BuHaftaEtkinlikler = await _context.AkademikTakvims
@@ -85,7 +92,7 @@ namespace hey.dou.Controllers
                     : ev.Kategori?.Contains("Tatil") == true ? "#10b981"
                     : ev.Kategori?.Contains("Kayıt") == true ? "#ef4444"
                     : ev.EtkinlikMi ? "#8b5cf6" : "#94a3b8")
-                    : ev.RenkKodu;
+                    : Regex.IsMatch(ev.RenkKodu, "^#[0-9a-fA-F]{3,8}$") ? ev.RenkKodu : "#94a3b8";
 
                 var detayLink = ev.EtkinlikMi
                     ? $"<a href='/AkademikTakvim/EtkinlikDetay/{ev.EventId}' class='text-xs text-blue-500 hover:underline mt-1 inline-block'>Detayları Gör →</a>"
@@ -96,11 +103,11 @@ namespace hey.dou.Controllers
                         <div class='h-3 w-3 rounded-full mt-1.5 flex-shrink-0' style='background-color:{renk}'></div>
                         <div class='flex-1'>
                             <div class='flex items-center gap-2 mb-1'>
-                                <p class='font-semibold text-sm'>{ev.Kategori}</p>
+                                <p class='font-semibold text-sm'>{WebUtility.HtmlEncode(ev.Kategori)}</p>
                                 {(ev.EtkinlikMi ? "<span class='text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full'>ETKİNLİK</span>" : "")}
                             </div>
-                            <p class='text-xs text-gray-600 dark:text-gray-400'>{ev.Aciklama}</p>
-                            {(!string.IsNullOrWhiteSpace(ev.Konum) ? $"<p class='text-[11px] text-gray-400 flex items-center gap-1 mt-1'><span class='material-symbols-rounded' style='font-size:12px'>location_on</span>{ev.Konum}</p>" : "")}
+                            <p class='text-xs text-gray-600 dark:text-gray-400'>{WebUtility.HtmlEncode(ev.Aciklama)}</p>
+                            {(!string.IsNullOrWhiteSpace(ev.Konum) ? $"<p class='text-[11px] text-gray-400 flex items-center gap-1 mt-1'><span class='material-symbols-rounded' style='font-size:12px'>location_on</span>{WebUtility.HtmlEncode(ev.Konum)}</p>" : "")}
                             <p class='text-[11px] text-gray-400 mt-1'>
                                 {ev.BaslangicTarihi:dd.MM.yyyy} - {ev.BitisTarihi:dd.MM.yyyy}
                             </p>
