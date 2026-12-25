@@ -66,9 +66,13 @@ namespace HeyDOU.KampusApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MenuEkle(HaftalikMenu menu) // Formdan gelen menü bilgilerini veritabanına kaydeder
+        public async Task<IActionResult> MenuEkle([Bind("Tarih,Corba,AnaYemek,YardimciYemek,TatliVeyaMeyve")] HaftalikMenu menu) // Formdan gelen menü bilgilerini veritabanına kaydeder
         {
             if (!PersonelMi()) return RedirectToAction("Login", "Account");
+            // Gün adı tarihten hesaplanır, formdan alınmaz
+            menu.Gun = menu.Tarih.ToString("dddd", new System.Globalization.CultureInfo("tr-TR"));
+            ModelState.Remove(nameof(menu.Gun));
+
             if (ModelState.IsValid)
             {
                 _context.Add(menu);

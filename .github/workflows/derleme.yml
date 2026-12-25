@@ -1,0 +1,22 @@
+name: Derleme
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - run: dotnet build hey.dou/hey.dou.csproj --configuration Release
+      - name: Bilinen açığı olan paket var mı
+        run: |
+          dotnet list hey.dou/hey.dou.csproj package --vulnerable --include-transitive | tee paketler.txt
+          ! grep -q "has the following vulnerable packages" paketler.txt

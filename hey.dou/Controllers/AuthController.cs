@@ -1,27 +1,27 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using hey.dou.Models;
+using hey.dou.Services;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Linq;
 
 namespace hey.dou.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [EnableRateLimiting("giris")]
     public class AuthController : ControllerBase
     {
-        private readonly HeydouContext _context;
+        private readonly GirisServisi _giris;
 
-        public AuthController(HeydouContext context) // Veritabanı bağlantısını sağlar
+        public AuthController(GirisServisi giris) // Giriş servisini alır
         {
-            _context = context;
+            _giris = giris;
         }
 
         [HttpPost("giris")]
-        public IActionResult GirisYap([FromBody] LoginModel gelenVeri) // Gelen kimlik bilgilerini doğrulayarak JSON formatında yanıt döner
+        public async Task<IActionResult> GirisYap([FromBody] LoginModel gelenVeri) // Gelen kimlik bilgilerini doğrulayarak JSON formatında yanıt döner
         {
-            var kullanici = _context.Kullanicilars.FirstOrDefault(x =>
-                x.Email == gelenVeri.Email &&
-                x.Sifre == gelenVeri.Sifre &&
-                x.Rol == gelenVeri.Rol);
+            var kullanici = await _giris.GirisYapAsync(gelenVeri.Email, gelenVeri.Sifre, rol => rol == gelenVeri.Rol);
 
             if (kullanici == null)
             {

@@ -1,0 +1,32 @@
+@model List<hey.dou.Models.Event>
+@{
+    ViewData["Title"] = "Etkinlikler";
+}
+
+<div class="mx-auto max-w-3xl px-4 py-10 space-y-4">
+    <h1 class="text-2xl font-black">@ViewData["Title"]</h1>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-gray-500">Şu anda seçilmiş etkinlik yok.</p>
+    }
+
+    @foreach (var etkinlik in Model.OrderBy(e => e.EventDate))
+    {
+        <div class="rounded-2xl border border-gray-100 bg-white dark:bg-card-dark shadow-sm p-6">
+            <h2 class="text-lg font-bold">@etkinlik.Title</h2>
+            <p class="text-sm text-gray-500">@etkinlik.EventDate.ToString("dd.MM.yyyy HH:mm") · @(etkinlik.Location ?? "Konum belirtilmemiş")</p>
+            <p class="mt-2">@etkinlik.Description</p>
+
+            @if (etkinlik.KatilimOylamasiAcik == true)
+            {
+                <form asp-action="KatilimiKaydet" method="post" class="mt-4 flex flex-wrap gap-3 items-center">
+                    <input type="hidden" name="etkinlikId" value="@etkinlik.EventId" />
+                    <button name="katiliyor" value="true" class="rounded-xl bg-orange-500 px-4 py-2 font-semibold text-white">Katılıyorum</button>
+                    <button name="katiliyor" value="false" class="rounded-xl border border-gray-300 px-4 py-2 font-semibold">Katılmıyorum</button>
+                    <a asp-action="Katilimcilar" asp-route-id="@etkinlik.EventId" class="text-sm text-blue-600 hover:underline">Katılımcılar</a>
+                </form>
+            }
+        </div>
+    }
+</div>
