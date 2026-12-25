@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using hey.dou.Models;
+using hey.dou.Services;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 
@@ -8,11 +9,11 @@ namespace hey.dou.Controllers
 {
     public class AccountController : Controller
     {
-        private readonly HeydouContext _context;
+        private readonly GirisServisi _giris;
 
-        public AccountController(HeydouContext context) // Veritabanı bağlamını başlatır
+        public AccountController(GirisServisi giris) // Giriş servisini alır
         {
-            _context = context;
+            _giris = giris;
         }
 
         [HttpGet]
@@ -22,6 +23,8 @@ namespace hey.dou.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("giris")]
         public async Task<IActionResult> StudentLogin(string email, string password) // Öğrenci ve Kulüp Başkanı girişini yönetir
         {
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
@@ -30,10 +33,7 @@ namespace hey.dou.Controllers
                 return View("Login");
             }
 
-            var kullanici = await _context.Kullanicilars.FirstOrDefaultAsync(k =>
-                k.Email == email &&
-                k.Sifre == password &&
-                (k.Rol == "Ogrenci" || k.Rol == "KulupBaskani"));
+            var kullanici = await _giris.GirisYapAsync(email, password, rol => rol is "Ogrenci" or "KulupBaskani");
 
             if (kullanici == null)
             {
@@ -41,7 +41,8 @@ namespace hey.dou.Controllers
                 return View("Login");
             }
 
-            // Oturum bilgilerini kaydeder
+            // Girişten önceki oturum verisi kalmasın
+            HttpContext.Session.Clear();
             HttpContext.Session.SetInt32("UserId", kullanici.KullaniciId);
             HttpContext.Session.SetString("AdSoyad", kullanici.AdSoyad ?? "Öğrenci");
             HttpContext.Session.SetString("Rol", kullanici.Rol ?? "Ogrenci");
@@ -50,6 +51,8 @@ namespace hey.dou.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("giris")]
         public async Task<IActionResult> StaffLogin(string email, string password) // Personel girişini yönetir
         {
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
@@ -58,10 +61,7 @@ namespace hey.dou.Controllers
                 return View("Login");
             }
 
-            var kullanici = await _context.Kullanicilars.FirstOrDefaultAsync(k =>
-                k.Email == email &&
-                k.Sifre == password &&
-                (k.Rol != "Ogrenci" && k.Rol != "KulupBaskani"));
+            var kullanici = await _giris.GirisYapAsync(email, password, rol => rol is not ("Ogrenci" or "KulupBaskani"));
 
             if (kullanici == null)
             {
@@ -69,7 +69,8 @@ namespace hey.dou.Controllers
                 return View("Login");
             }
 
-            // Oturum bilgilerini kaydeder
+            // Girişten önceki oturum verisi kalmasın
+            HttpContext.Session.Clear();
             HttpContext.Session.SetInt32("UserId", kullanici.KullaniciId);
             HttpContext.Session.SetString("AdSoyad", kullanici.AdSoyad ?? "Personel");
             HttpContext.Session.SetString("Rol", kullanici.Rol ?? "Personel");
